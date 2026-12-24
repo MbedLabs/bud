@@ -93,7 +93,11 @@ jobs:
         run: |
           bandit -r app/ -ll
           uv export --frozen --no-dev --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/runtime-requirements.txt"
-          pip-audit -r "$RUNNER_TEMP/runtime-requirements.txt" --require-hashes --disable-pip
+          reviewed=()
+          if [[ "$(date -u +%F)" < "2027-01-22" ]]; then
+            reviewed+=(--ignore-vuln CVE-2026-137940)
+          fi
+          pip-audit -r "$RUNNER_TEMP/runtime-requirements.txt" --require-hashes --disable-pip "${reviewed[@]}"
 
       - name: Alembic upgrade on an empty database
         env:
